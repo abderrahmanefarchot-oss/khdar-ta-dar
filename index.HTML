@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Khdar Ta Dar</title>
+
+<style>
+body{font-family:Arial;text-align:center;background:#f2f2f2}
+h1{background:green;color:white;padding:15px}
+button{padding:8px;margin:4px;border:none;border-radius:6px;cursor:pointer}
+.product{background:white;margin:10px;padding:10px;border-radius:10px;display:inline-block;width:200px}
+.product img{width:100%;height:130px;object-fit:cover;border-radius:10px}
+.cart{background:#ddd;padding:15px;margin-top:20px}
+</style>
+</head>
+
+<body>
+
+<h1>🥬 Khdar Ta Dar</h1>
+
+<!-- 🌍 LANG -->
+<button onclick="setLang('ar')">العربية</button>
+<button onclick="setLang('fr')">Français</button>
+<button onclick="setLang('en')">English</button>
+
+<div id="home">
+<h2 id="title">اختار الفئة</h2>
+<button onclick="showCategory('veg')" id="vegBtn">🥦 خضر</button>
+<button onclick="showCategory('fruit')" id="fruitBtn">🍎 فواكه</button>
+</div>
+
+<div id="products"></div>
+
+<h3 id="info">📍 معلومات الزبون</h3>
+<input id="name" placeholder="الاسم"><br>
+<input id="address" placeholder="العنوان"><br>
+
+<div class="cart">
+<h3 id="cartTitle">🧾 السلة</h3>
+<div id="cart"></div>
+<h4 id="total"></h4>
+</div>
+
+<button id="sendBtn" onclick="sendOrder()" style="background:green;color:white;padding:12px">
+📲 WhatsApp
+</button>
+
+<script>
+
+/* 🌍 LANGUAGE */
+let lang="ar";
+
+const ui={
+ar:{
+title:"اختار الفئة",
+veg:"خضر",
+fruit:"فواكه",
+cart:"السلة",
+info:"📍 معلومات الزبون",
+name:"الاسم",
+address:"العنوان",
+send:"📲 طلب عبر واتساب"
+},
+fr:{
+title:"Choisir catégorie",
+veg:"Légumes",
+fruit:"Fruits",
+cart:"Panier",
+info:"📍 Infos client",
+name:"Nom",
+address:"Adresse",
+send:"📲 Commander WhatsApp"
+},
+en:{
+title:"Choose category",
+veg:"Vegetables",
+fruit:"Fruits",
+cart:"Cart",
+info:"📍 Customer info",
+name:"Name",
+address:"Address",
+send:"📲 WhatsApp Order"
+}
+};
+
+function setLang(l){
+lang=l;
+
+document.getElementById("title").innerText=ui[l].title;
+document.getElementById("vegBtn").innerText="🥦 "+ui[l].veg;
+document.getElementById("fruitBtn").innerText="🍎 "+ui[l].fruit;
+document.getElementById("cartTitle").innerText="🧾 "+ui[l].cart;
+
+document.getElementById("info").innerText=ui[l].info;
+document.getElementById("name").placeholder=ui[l].name;
+document.getElementById("address").placeholder=ui[l].address;
+document.getElementById("sendBtn").innerText=ui[l].send;
+
+if(currentType) showCategory(currentType);
+updateCart();
+}
+
+/* 🥬 PRODUCTS */
+const data={
+veg:[
+{name:{ar:"بطاطا",fr:"Pomme de terre",en:"Potato"},price:3,img:"https://source.unsplash.com/200x150/?potato"},
+{name:{ar:"طماطم",fr:"Tomate",en:"Tomato"},price:4,img:"https://source.unsplash.com/200x150/?tomato"},
+{name:{ar:"بصل",fr:"Oignon",en:"Onion"},price:2,img:"https://source.unsplash.com/200x150/?onion"},
+{name:{ar:"جزر",fr:"Carotte",en:"Carrot"},price:3,img:"https://source.unsplash.com/200x150/?carrot"},
+{name:{ar:"خيار",fr:"Concombre",en:"Cucumber"},price:4,img:"https://source.unsplash.com/200x150/?cucumber"},
+{name:{ar:"فلفل",fr:"Poivron",en:"Pepper"},price:5,img:"https://source.unsplash.com/200x150/?pepper"},
+{name:{ar:"كوسة",fr:"Courgette",en:"Zucchini"},price:4,img:"https://source.unsplash.com/200x150/?zucchini"},
+{name:{ar:"باذنجان",fr:"Aubergine",en:"Eggplant"},price:4,img:"https://source.unsplash.com/200x150/?eggplant"},
+{name:{ar:"ثوم",fr:"Ail",en:"Garlic"},price:6,img:"https://source.unsplash.com/200x150/?garlic"},
+{name:{ar:"خس",fr:"Laitue",en:"Lettuce"},price:3,img:"https://source.unsplash.com/200x150/?lettuce"}
+],
+fruit:[
+{name:{ar:"تفاح",fr:"Pomme",en:"Apple"},price:10,img:"https://source.unsplash.com/200x150/?apple"},
+{name:{ar:"موز",fr:"Banane",en:"Banana"},price:8,img:"https://source.unsplash.com/200x150/?banana"},
+{name:{ar:"برتقال",fr:"Orange",en:"Orange"},price:5,img:"https://source.unsplash.com/200x150/?orange"},
+{name:{ar:"عنب",fr:"Raisin",en:"Grapes"},price:9,img:"https://source.unsplash.com/200x150/?grapes"},
+{name:{ar:"فراولة",fr:"Fraise",en:"Strawberry"},price:12,img:"https://source.unsplash.com/200x150/?strawberry"},
+{name:{ar:"مانجو",fr:"Mangue",en:"Mango"},price:15,img:"https://source.unsplash.com/200x150/?mango"},
+{name:{ar:"أناناس",fr:"Ananas",en:"Pineapple"},price:15,img:"https://source.unsplash.com/200x150/?pineapple"},
+{name:{ar:"خوخ",fr:"Pêche",en:"Peach"},price:9,img:"https://source.unsplash.com/200x150/?peach"},
+{name:{ar:"إجاص",fr:"Poire",en:"Pear"},price:8,img:"https://source.unsplash.com/200x150/?pear"},
+{name:{ar:"كيوي",fr:"Kiwi",en:"Kiwi"},price:14,img:"https://source.unsplash.com/200x150/?kiwi"}
+]
+};
+
+let cart=[];
+let currentType="";
+
+/* 📦 SHOW */
+function showCategory(type){
+currentType=type;
+document.getElementById("home").style.display="none";
+
+let div=document.getElementById("products");
+div.innerHTML=`<button onclick="home()">⬅️</button><h2>${ui[lang][type]}</h2>`;
+
+data[type].forEach((p,i)=>{
+let item=cart.find(x=>x.key==p.name.ar);
+let qty=item?item.qty:0;
+
+div.innerHTML+=`
+<div class="product">
+<img src="${p.img}">
+<p><b>${p.name[lang]}</b></p>
+<p>${p.price} DH / KG</p>
+<button onclick="add(${i})">➕</button>
+<button onclick="remove(${i})">➖</button>
+<p>${qty} kg</p>
+</div>`;
+});
+}
+
+/* 🏠 */
+function home(){
+document.getElementById("home").style.display="block";
+document.getElementById("products").innerHTML="";
+}
+
+/* ➕➖ */
+function add(i){
+let p=data[currentType][i];
+let item=cart.find(x=>x.key==p.name.ar);
+
+if(item) item.qty+=0.5;
+else cart.push({key:p.name.ar,name:p.name,price:p.price,qty:0.5});
+
+showCategory(currentType);
+updateCart();
+}
+
+function remove(i){
+let p=data[currentType][i];
+let item=cart.find(x=>x.key==p.name.ar);
+
+if(item){
+item.qty-=0.5;
+if(item.qty<=0) cart=cart.filter(x=>x.key!=p.name.ar);
+}
+
+showCategory(currentType);
+updateCart();
+}
+
+/* 🧾 CART */
+function updateCart(){
+let div=document.getElementById("cart");
+div.innerHTML="";
+let total=0;
+
+cart.forEach(x=>{
+total+=x.qty*x.price;
+div.innerHTML+=`<div>${x.name[lang]} - ${x.qty}kg = ${x.qty*x.price}DH</div>`;
+});
+
+document.getElementById("total").innerText="TOTAL: "+total+" DH";
+}
+
+/* 📲 WHATSAPP */
+function sendOrder(){
+if(cart.length==0){alert("Empty cart");return;}
+
+let name=document.getElementById("name").value;
+let address=document.getElementById("address").value;
+
+let msg="🛒 Order%0A";
+msg+="👤 "+name+"%0A📍 "+address+"%0A%0A";
+
+let total=0;
+
+cart.forEach(x=>{
+total+=x.qty*x.price;
+msg+=x.name[lang]+" - "+x.qty+"kg = "+x.qty*x.price+"DH%0A";
+});
+
+msg+="%0ATOTAL: "+total+" DH";
+
+window.open("https://wa.me/212600000000?text="+msg,"_blank");
+}
+
+</script>
+
+</body>
+</html>
